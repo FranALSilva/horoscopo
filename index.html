@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discover your zodiac sign</title>
+<meta name="description" content="Descubra o seu signo do zodíaco, consulte os signos de cada mês e conheça as características de cada um deles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #080b24;
+    --bg-alt: #10143a;
+    --panel: #131a4a;
+    --panel-line: rgba(198,161,91,0.28);
+    --gold: #c6a15b;
+    --gold-soft: #e9d5a3;
+    --lavender: #8d8fe6;
+    --text: #f2eee3;
+    --muted: #9aa0d1;
+    --danger: #e08a8a;
+    --radius: 16px;
+    --font-display: 'Cinzel', serif;
+    --font-body: 'Manrope', sans-serif;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(141,143,230,0.16), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(198,161,91,0.12), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.55;
+    position: relative;
+    overflow-x:hidden;
+  }
+
+  /* campo de estrelas sutil */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20px 30px, rgba(242,238,227,0.5), transparent),
+      radial-gradient(1px 1px at 90px 120px, rgba(242,238,227,0.35), transparent),
+      radial-gradient(1.5px 1.5px at 170px 60px, rgba(198,161,91,0.4), transparent),
+      radial-gradient(1px 1px at 230px 180px, rgba(242,238,227,0.3), transparent),
+      radial-gradient(1.5px 1.5px at 300px 40px, rgba(141,143,230,0.4), transparent),
+      radial-gradient(1px 1px at 340px 220px, rgba(242,238,227,0.35), transparent);
+    background-repeat: repeat;
+    background-size: 380px 260px;
+    opacity: .8;
+  }
+
+  a{ color: var(--gold-soft); }
+
+  h1,h2,h3{ font-family: var(--font-display); font-weight:600; margin:0; letter-spacing:.02em; }
+
+  .skip-link{
+    position:absolute; left:-999px; top:0; background:var(--gold); color:#10143a;
+    padding:.6rem 1rem; border-radius: 0 0 8px 0; z-index: 999; font-weight:700;
+  }
+  .skip-link:focus{ left:0; }
+
+  /* ===== HEADER ===== */
+  header.site-header{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem 2rem;
+    padding: 1.4rem clamp(1rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--panel-line);
+    background: linear-gradient(180deg, rgba(19,26,74,0.65), transparent);
+  }
+
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:.6rem;
+  }
+  .brand .glyph{
+    font-size: 1.6rem;
+    color: var(--gold);
+  }
+  .brand h1{
+    font-size: clamp(1.15rem, 2.4vw, 1.7rem);
+    color: var(--text);
+  }
+  .brand h1 em{
+    font-style: normal;
+    color: var(--gold-soft);
+  }
+  .brand .subtitle{
+    display:block;
+    font-family: var(--font-body);
+    font-size:.72rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top:.15rem;
+  }
+
+  .clock-widget{
+    display:flex;
+    align-items:center;
+    gap: .9rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 999px;
+    padding: .55rem .5rem .55rem 1.1rem;
+  }
+  .clock-widget .clock-text{ text-align:right; line-height:1.25; }
+  .clock-widget .date-line{ font-size:.72rem; color:var(--muted); text-transform:capitalize; }
+  .clock-widget .time-line{ font-family: var(--font-display); font-size:1.05rem; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
+  .clock-widget .today-sign{
+    display:flex; align-items:center; gap:.4rem;
+    background: var(--bg-alt);
+    border: 1px solid var(--panel-line);
+    border-radius: 999px;
+    padding: .4rem .8rem;
+    font-size: .82rem;
+    white-space:nowrap;
+  }
+  .clock-widget .today-sign .glyph{ color: var(--gold); font-size:1.1rem; }
+
+  /* ===== LAYOUT ===== */
+  main{
+    display:grid;
+    grid-template-columns: minmax(260px, 340px) minmax(300px, 560px) minmax(260px, 340px);
+    gap: clamp(1rem, 3vw, 2.2rem);
+    align-items:start;
+    padding: clamp(1.2rem, 4vw, 2.6rem) clamp(1rem, 4vw, 3rem) 3rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 980px){
+    main{ grid-template-columns: 1fr; }
+    .panel-signs{ order:2; }
+    .panel-search{ order:1; }
+    .panel-months{ order:3; }
+  }
+
+  section.panel{
+    background: linear-gradient(180deg, rgba(19,26,74,0.55), rgba(19,26,74,0.25));
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius);
+    padding: 1.3rem;
+  }
+
+  .panel-heading{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    margin-bottom: 1rem;
+  }
+  .panel-heading .eyebrow{
+    font-size:.68rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color: var(--muted);
+    display:block;
+  }
+  .panel-heading h2{ font-size:1.05rem; color: var(--gold-soft); }
+
+  /* grade 4 colunas -> quadrado com 12 itens */
+  .medallion-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:.55rem;
+  }
+
+  .medallion{
+    aspect-ratio: 1 / 1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:.15rem;
+    background: var(--bg-alt);
+    border: 1px solid var(--panel-line);
+    border-radius: 14px;
+    color: var(--text);
+    cursor:pointer;
+    font-family: var(--font-body);
+    padding:.3rem;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .medallion .glyph{
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    color: var(--gold);
+    line-height:1;
+  }
+  .medallion .label{
+    font-size:.62rem;
+    letter-spacing:.03em;
+    text-align:center;
+    color: var(--muted);
+  }
+  .medallion:hover{ transform: translateY(-2px); border-color: var(--gold); }
+  .medallion:focus-visible{ outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+  .medallion[aria-pressed="true"]{
+    background: linear-gradient(160deg, rgba(198,161,91,0.22), rgba(141,143,230,0.14));
+    border-color: var(--gold);
+  }
+  .medallion[aria-pressed="true"] .label{ color: var(--gold-soft); }
+
+  .detail-box{
+    margin-top: 1.1rem;
+    border-top: 1px dashed var(--panel-line);
+    padding-top: 1rem;
+    min-height: 84px;
+  }
+  .detail-box .placeholder{ color: var(--muted); font-size:.88rem; }
+
+  .detail-title{
+    display:flex;
+    align-items:center;
+    gap:.55rem;
+    margin-bottom:.5rem;
+  }
+  .detail-title .glyph{ font-family: var(--font-display); color: var(--gold); font-size:1.5rem; }
+  .detail-title strong{ font-family: var(--font-display); font-size:1.05rem; color: var(--gold-soft); }
+  .detail-title .range{ display:block; font-size:.75rem; color: var(--muted); }
+
+  .trait-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.4rem;
+    list-style:none;
+    padding:0;
+    margin:.4rem 0 0;
+  }
+  .trait-list li{
+    background: rgba(198,161,91,0.12);
+    border: 1px solid var(--panel-line);
+    color: var(--gold-soft);
+    font-size:.74rem;
+    padding:.28rem .6rem;
+    border-radius: 999px;
+  }
+
+  .month-note{
+    font-size:.85rem;
+    color: var(--text);
+    margin:.25rem 0 0;
+  }
+  .month-note strong{ color: var(--gold-soft); }
+  .month-signs{ display:flex; flex-direction:column; gap:.55rem; }
+
+  /* ===== BUSCADOR CENTRAL ===== */
+  .panel-search{
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap: .4rem;
+    padding: 1.8rem 1.4rem 2rem;
+    position:relative;
+  }
+  .search-kicker{
+    font-size:.7rem;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .panel-search h2{
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+    color: var(--text);
+    margin-bottom:.3rem;
+  }
+  .panel-search h2 .accent{ color: var(--gold); }
+
+  .search-form{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.6rem;
+    justify-content:center;
+    margin-top:.8rem;
+    width:100%;
+  }
+  .search-form input[type="date"]{
+    flex:1 1 200px;
+    max-width: 260px;
+    background: var(--bg-alt);
+    border:1px solid var(--panel-line);
+    color: var(--text);
+    border-radius: 10px;
+    padding: .7rem .8rem;
+    font-family: var(--font-body);
+    font-size: .95rem;
+  }
+  .search-form input[type="date"]:focus-visible{ outline: 2px solid var(--gold-soft); outline-offset:2px; }
+  .search-form button{
+    background: linear-gradient(135deg, var(--gold), #a9814a);
+    color: #10143a;
+    border:none;
+    border-radius: 10px;
+    padding: .7rem 1.3rem;
+    font-family: var(--font-display);
+    font-weight:600;
+    letter-spacing:.03em;
+    cursor:pointer;
+    transition: filter .15s ease, transform .15s ease;
+  }
+  .search-form button:hover{ filter:brightness(1.08); transform: translateY(-1px); }
+  .search-form button:focus-visible{ outline: 2px solid var(--gold-soft); outline-offset:2px; }
+
+  .search-hint{ font-size:.76rem; color: var(--muted); margin-top:.35rem; }
+
+  .result-card{
+    margin-top: 1.6rem;
+    width:100%;
+    text-align:left;
+    background: linear-gradient(160deg, rgba(198,161,91,0.1), rgba(141,143,230,0.08));
+    border: 1px solid var(--panel-line);
+    border-radius: var(--radius);
+    padding: 1.4rem;
+    display:none;
+  }
+  .result-card.show{ display:block; animation: reveal .35s ease; }
+  @keyframes reveal{ from{ opacity:0; transform: translateY(8px);} to{ opacity:1; transform:none; } }
+
+  .result-head{
+    display:flex;
+    align-items:center;
+    gap: .9rem;
+    margin-bottom: .9rem;
+  }
+  .result-head .glyph-circle{
+    flex:none;
+    width: 58px; height:58px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background: var(--bg-alt);
+    border: 1px solid var(--gold);
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    color: var(--gold);
+  }
+  .result-head h3{ font-size:1.2rem; color: var(--gold-soft); }
+  .result-head .meta{ font-size:.78rem; color: var(--muted); margin-top:.2rem; }
+
+  .result-card p{ margin: 0 0 .8rem; font-size:.92rem; color: var(--text); }
+  .result-card p:last-of-type{ margin-bottom:0; }
+
+  .error-msg{
+    margin-top:1rem;
+    color: var(--danger);
+    font-size:.85rem;
+    display:none;
+  }
+  .error-msg.show{ display:block; }
+
+  footer{
+    text-align:center;
+    padding: 1.6rem 1rem 2.4rem;
+    color: var(--muted);
+    font-size:.78rem;
+  }
+  footer .glyph{ color: var(--gold); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#buscador">Pular para o buscador de signos</a>
+
+<header class="site-header">
+  <div class="brand">
+    <span class="glyph" aria-hidden="true">✦</span>
+    <div>
+      <h1>Discover your <em>zodiac</em> sign</h1>
+      <span class="subtitle">Mapa astral · Signos do zodíaco</span>
+    </div>
+  </div>
+
+  <div class="clock-widget" role="group" aria-label="Data e hora atuais e signo do dia">
+    <div class="clock-text">
+      <span class="date-line" id="currentDate">carregando data...</span>
+      <span class="time-line" id="currentTime">--:--:--</span>
+    </div>
+    <div class="today-sign" id="todaySign">
+      <span class="glyph" aria-hidden="true">✦</span>
+      <span id="todaySignLabel">Signo do dia</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===== PAINEL ESQUERDO: SIGNOS ===== -->
+  <section class="panel panel-signs" aria-labelledby="signsHeading">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">Consulta rápida</span>
+        <h2 id="signsHeading">Os 12 signos</h2>
+      </div>
+    </div>
+    <div class="medallion-grid" id="signsGrid" role="group" aria-label="Selecione um signo para ver suas características"></div>
+    <div class="detail-box" id="signDetail" aria-live="polite">
+      <p class="placeholder">Clique em um signo acima para ver suas principais características.</p>
+    </div>
+  </section>
+
+  <!-- ===== PAINEL CENTRAL: BUSCADOR ===== -->
+  <section class="panel panel-search" id="buscador" aria-labelledby="searchHeading">
+    <span class="search-kicker">Astrologia para o dia a dia</span>
+    <h2 id="searchHeading">Descubra qual é o <span class="accent">teu signo</span></h2>
+
+    <form class="search-form" id="searchForm">
+      <label for="birthDate" class="visually-hidden" style="position:absolute;left:-9999px;">Data de nascimento</label>
+      <input type="date" id="birthDate" name="birthDate" required aria-label="Digite sua data de nascimento">
+      <button type="submit">Descobrir meu signo</button>
+    </form>
+    <span class="search-hint">Selecione dia, mês e ano de nascimento para revelar o seu signo.</span>
+
+    <p class="error-msg" id="searchError" role="alert">Por favor, selecione uma data válida.</p>
+
+    <article class="result-card" id="resultCard" aria-live="polite">
+      <div class="result-head">
+        <div class="glyph-circle" id="resultGlyph" aria-hidden="true">✦</div>
+        <div>
+          <h3 id="resultName">Nome do signo</h3>
+          <span class="meta" id="resultMeta">período · elemento · regente</span>
+        </div>
+      </div>
+      <p id="resultP1"></p>
+      <p id="resultP2"></p>
+      <p id="resultP3"></p>
+    </article>
+  </section>
+
+  <!-- ===== PAINEL DIREITO: MESES ===== -->
+  <section class="panel panel-months" aria-labelledby="monthsHeading">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">Calendário zodiacal</span>
+        <h2 id="monthsHeading">Os 12 meses</h2>
+      </div>
+    </div>
+    <div class="medallion-grid" id="monthsGrid" role="group" aria-label="Selecione um mês para ver os signos correspondentes"></div>
+    <div class="detail-box" id="monthDetail" aria-live="polite">
+      <p class="placeholder">Clique em um mês acima para ver quais signos nascem nele.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="glyph" aria-hidden="true">✦</span>
+  Discover your zodiac sign — conteúdo astrológico com fins de entretenimento.
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ DADOS DOS SIGNOS ============ */
+  const ZODIAC = [
+    {
+      id:"aries", name:"Áries", glyph:"♈", range:"21/03 – 19/04",
+      from:[3,21], to:[4,19], element:"Fogo", ruler:"Marte",
+      traits:["Corajoso","Impulsivo","Competitivo","Líder nato","Sincero"],
+      paragraphs:[
+        "Quem nasce sob o signo de Áries carrega a energia pioneira do primeiro signo do zodíaco. São pessoas corajosas, decididas e movidas pela vontade de agir antes de pensar duas vezes, o que as torna líderes natos em qualquer ambiente.",
+        "A impulsividade é uma marca registrada dos arianos: eles se entusiasmam rápido com novos projetos e não têm medo de assumir riscos. Essa mesma intensidade pode gerar impaciência, especialmente quando precisam esperar por resultados ou depender de terceiros.",
+        "No amor e na amizade, arianos são leais, diretos e apaixonados, mas valorizam muito a própria independência. Competitivos por natureza, encaram desafios como oportunidades de provar do que são capazes."
+      ]
+    },
+    {
+      id:"touro", name:"Touro", glyph:"♉", range:"20/04 – 20/05",
+      from:[4,20], to:[5,20], element:"Terra", ruler:"Vênus",
+      traits:["Estável","Paciente","Teimoso","Leal","Sensorial"],
+      paragraphs:[
+        "Taurinos são conhecidos pela estabilidade, paciência e apreço genuíno pelas coisas boas da vida. Regidos por Vênus, valorizam conforto, beleza e segurança material acima de tudo.",
+        "A determinação é um dos maiores trunfos desse signo: uma vez que decidem algo, dificilmente mudam de ideia. Essa persistência, porém, pode se transformar em teimosia quando confrontados com mudanças bruscas.",
+        "Leais e protetores com quem amam, taurinos constroem relações duradouras baseadas em confiança. Apreciam rotinas previsíveis, boa comida e ambientes aconchegantes, sentindo-se incomodados diante do caos."
+      ]
+    },
+    {
+      id:"gemeos", name:"Gêmeos", glyph:"♊", range:"21/05 – 20/06",
+      from:[5,21], to:[6,20], element:"Ar", ruler:"Mercúrio",
+      traits:["Comunicativo","Curioso","Versátil","Sociável","Dual"],
+      paragraphs:[
+        "Geminianos são curiosos, comunicativos e movidos pela troca constante de ideias. Regidos por Mercúrio, têm facilidade natural com palavras e adoram aprender sobre tudo um pouco.",
+        "A versatilidade é a essência desse signo: gêmeos se adaptam rapidamente a novas situações e raramente se contentam com apenas uma atividade ou interesse por vez. Isso pode gerar certa dispersão e dificuldade de concluir tudo que começam.",
+        "Sociáveis e espirituosos, cativam qualquer roda de conversa com seu bom humor. Buscam parceiros que estimulem sua mente e detestam rotinas monótonas ou relações previsíveis demais."
+      ]
+    },
+    {
+      id:"cancer", name:"Câncer", glyph:"♋", range:"21/06 – 22/07",
+      from:[6,21], to:[7,22], element:"Água", ruler:"Lua",
+      traits:["Emotivo","Protetor","Intuitivo","Caseiro","Leal"],
+      paragraphs:[
+        "Cancerianos são profundamente emotivos, intuitivos e ligados à família. Regidos pela Lua, sentem tudo intensamente e costumam guiar suas decisões pelo coração.",
+        "A proteção é um traço marcante: criam um verdadeiro casulo em torno de quem amam, oferecendo cuidado e acolhimento. Em contrapartida, podem se fechar ou ficar na defensiva quando se sentem vulneráveis.",
+        "A memória afetiva é forte nesse signo, que valoriza tradições, lar e raízes. Leais até o fim, cancerianos constroem vínculos profundos, mas precisam aprender a lidar melhor com suas próprias oscilações de humor."
+      ]
+    },
+    {
+      id:"leao", name:"Leão", glyph:"♌", range:"23/07 – 22/08",
+      from:[7,23], to:[8,22], element:"Fogo", ruler:"Sol",
+      traits:["Confiante","Generoso","Carismático","Orgulhoso","Criativo"],
+      paragraphs:[
+        "Leoninos irradiam confiança, generosidade e um carisma que chama atenção por onde passam. Regidos pelo Sol, gostam de brilhar e ser reconhecidos por seus méritos.",
+        "A lealdade é um dos pilares desse signo: quando alguém conquista a confiança de um leonino, ganha um aliado fiel e protetor. O orgulho, porém, pode dificultar pedidos de desculpa ou a aceitação de críticas.",
+        "Criativos e teatrais, leoninos gostam de viver com intensidade e generosidade, tanto em gestos quanto em sentimentos. Precisam de espaço para se expressar e reconhecimento pelo esforço que dedicam a tudo que fazem."
+      ]
+    },
+    {
+      id:"virgem", name:"Virgem", glyph:"♍", range:"23/08 – 22/09",
+      from:[8,23], to:[9,22], element:"Terra", ruler:"Mercúrio",
+      traits:["Analítico","Organizado","Perfeccionista","Prestativo","Crítico"],
+      paragraphs:[
+        "Virginianos são analíticos, organizados e movidos pela busca da excelência. Regidos por Mercúrio, prestam atenção aos detalhes que a maioria das pessoas sequer percebe.",
+        "O perfeccionismo é a marca desse signo: virginianos se dedicam com afinco a fazer tudo da melhor forma possível, o que os torna extremamente confiáveis. Esse mesmo cuidado pode se transformar em autocrítica excessiva.",
+        "Práticos e prestativos, gostam de ajudar de forma concreta, seja com conselhos ou ações. Nas relações, demonstram carinho através de gestos de cuidado, mesmo quando têm dificuldade de expressar sentimentos em palavras."
+      ]
+    },
+    {
+      id:"libra", name:"Libra", glyph:"♎", range:"23/09 – 22/10",
+      from:[9,23], to:[10,22], element:"Ar", ruler:"Vênus",
+      traits:["Diplomático","Equilibrado","Sociável","Indeciso","Estético"],
+      paragraphs:[
+        "Librianos buscam harmonia, equilíbrio e justiça em tudo que fazem. Regidos por Vênus, têm um senso estético refinado e adoram estar cercados de beleza e boas companhias.",
+        "A diplomacia é um talento natural desse signo, que evita conflitos e busca sempre enxergar os dois lados de uma situação. Essa vontade de agradar a todos, no entanto, pode dificultar a tomada de decisões.",
+        "Companheiros por natureza, librianos florescem em parcerias e valorizam profundamente o convívio social. Charmosos e gentis, buscam relações equilibradas onde possam dar e receber na mesma medida."
+      ]
+    },
+    {
+      id:"escorpiao", name:"Escorpião", glyph:"♏", range:"23/10 – 21/11",
+      from:[10,23], to:[11,21], element:"Água", ruler:"Plutão",
+      traits:["Intenso","Misterioso","Determinado","Leal","Observador"],
+      paragraphs:[
+        "Escorpianos são intensos, misteriosos e possuem uma força emocional que impressiona. Regidos por Plutão, encaram a vida com profundidade e não se contentam com superficialidades.",
+        "A determinação desse signo é quase inabalável: quando definem um objetivo, vão até o fim, custe o que custar. Essa intensidade pode se manifestar também como ciúme ou dificuldade em confiar plenamente em alguém.",
+        "Leais e protetores, escorpianos valorizam relações profundas e verdadeiras, rejeitando qualquer tipo de superficialidade. Observadores natos, enxergam além das aparências e raramente são enganados com facilidade."
+      ]
+    },
+    {
+      id:"sagitario", name:"Sagitário", glyph:"♐", range:"22/11 – 21/12",
+      from:[11,22], to:[12,21], element:"Fogo", ruler:"Júpiter",
+      traits:["Aventureiro","Otimista","Sincero","Independente","Filosófico"],
+      paragraphs:[
+        "Sagitarianos são aventureiros, otimistas e movidos pela sede de conhecimento e liberdade. Regidos por Júpiter, enxergam a vida como uma grande jornada de descobertas.",
+        "A sinceridade é uma característica marcante, às vezes até em excesso: dizem o que pensam sem muitos filtros, o que pode soar direto demais para alguns. Em compensação, seu bom humor contagiante costuma equilibrar essa franqueza.",
+        "Independentes e curiosos, sagitarianos se sentem sufocados por rotinas rígidas e compromissos que limitam sua liberdade. Nas relações, buscam parceiros que compartilhem seu espírito de aventura e respeitem seu espaço."
+      ]
+    },
+    {
+      id:"capricornio", name:"Capricórnio", glyph:"♑", range:"22/12 – 19/01",
+      from:[12,22], to:[1,19], element:"Terra", ruler:"Saturno",
+      traits:["Disciplinado","Ambicioso","Responsável","Persistente","Reservado"],
+      paragraphs:[
+        "Capricornianos são disciplinados, ambiciosos e extremamente focados em seus objetivos de longo prazo. Regidos por Saturno, encaram a vida com responsabilidade e senso prático incomuns.",
+        "A persistência é a grande força desse signo: capricornianos constroem suas conquistas com paciência e trabalho árduo, sem esperar atalhos. Essa seriedade, porém, pode dificultar momentos de descontração e lazer.",
+        "Reservados no início, revelam um humor sutil e lealdade profunda para quem conquista sua confiança. Valorizam estabilidade e tradição, preferindo relações sólidas e duradouras a envolvimentos passageiros."
+      ]
+    },
+    {
+      id:"aquario", name:"Aquário", glyph:"♒", range:"20/01 – 18/02",
+      from:[1,20], to:[2,18], element:"Ar", ruler:"Urano",
+      traits:["Original","Independente","Humanitário","Inventivo","Distante"],
+      paragraphs:[
+        "Aquarianos são originais, independentes e movidos por ideais humanitários. Regidos por Urano, enxergam o mundo de forma diferente da maioria e não têm medo de ir contra o convencional.",
+        "A mente inventiva desse signo é notável: aquarianos gostam de inovar, questionar regras estabelecidas e pensar no coletivo. Por outro lado, podem parecer distantes emocionalmente, preferindo a lógica aos sentimentos em certos momentos.",
+        "Amigos leais e conselheiros generosos, valorizam profundamente a liberdade individual, tanto a própria quanto a dos outros. Nas relações, buscam parceiros que respeitem sua independência e compartilhem causas em que acreditam."
+      ]
+    },
+    {
+      id:"peixes", name:"Peixes", glyph:"♓", range:"19/02 – 20/03",
+      from:[2,19], to:[3,20], element:"Água", ruler:"Netuno",
+      traits:["Sensível","Imaginativo","Intuitivo","Compassivo","Sonhador"],
+      paragraphs:[
+        "Piscianos são sensíveis, imaginativos e profundamente conectados ao mundo emocional e espiritual. Regidos por Netuno, costumam ter uma sensibilidade artística aguçada e grande empatia pelo próximo.",
+        "A intuição é um dos maiores dons desse signo: piscianos captam sentimentos e energias que passam despercebidos pelos demais. Essa sensibilidade extrema, no entanto, pode torná-los vulneráveis a mágoas e à influência alheia.",
+        "Sonhadores e compassivos, piscianos se doam intensamente pelas pessoas que amam, muitas vezes colocando as necessidades alheias antes das próprias. Buscam relações profundas e verdadeiras, onde possam expressar livremente sua sensibilidade."
+      ]
+    }
+  ];
+
+  const signById = Object.fromEntries(ZODIAC.map(s => [s.id, s]));
+
+  /* ============ DADOS DOS MESES ============ */
+  const MONTHS = [
+    { name:"Janeiro", short:"Jan", entries:[
+      {id:"capricornio", note:"até 19/01"}, {id:"aquario", note:"a partir de 20/01"} ]},
+    { name:"Fevereiro", short:"Fev", entries:[
+      {id:"aquario", note:"até 18/02"}, {id:"peixes", note:"a partir de 19/02"} ]},
+    { name:"Março", short:"Mar", entries:[
+      {id:"peixes", note:"até 20/03"}, {id:"aries", note:"a partir de 21/03"} ]},
+    { name:"Abril", short:"Abr", entries:[
+      {id:"aries", note:"até 19/04"}, {id:"touro", note:"a partir de 20/04"} ]},
+    { name:"Maio", short:"Mai", entries:[
+      {id:"touro", note:"até 20/05"}, {id:"gemeos", note:"a partir de 21/05"} ]},
+    { name:"Junho", short:"Jun", entries:[
+      {id:"gemeos", note:"até 20/06"}, {id:"cancer", note:"a partir de 21/06"} ]},
+    { name:"Julho", short:"Jul", entries:[
+      {id:"cancer", note:"até 22/07"}, {id:"leao", note:"a partir de 23/07"} ]},
+    { name:"Agosto", short:"Ago", entries:[
+      {id:"leao", note:"até 22/08"}, {id:"virgem", note:"a partir de 23/08"} ]},
+    { name:"Setembro", short:"Set", entries:[
+      {id:"virgem", note:"até 22/09"}, {id:"libra", note:"a partir de 23/09"} ]},
+    { name:"Outubro", short:"Out", entries:[
+      {id:"libra", note:"até 22/10"}, {id:"escorpiao", note:"a partir de 23/10"} ]},
+    { name:"Novembro", short:"Nov", entries:[
+      {id:"escorpiao", note:"até 21/11"}, {id:"sagitario", note:"a partir de 22/11"} ]},
+    { name:"Dezembro", short:"Dez", entries:[
+      {id:"sagitario", note:"até 21/12"}, {id:"capricornio", note:"a partir de 22/12"} ]}
+  ];
+
+  /* ============ FUNÇÃO: DESCOBRIR SIGNO PELA DATA ============ */
+  function mmdd(m, d){ return m * 100 + d; }
+
+  function getSignByDate(month, day){
+    const value = mmdd(month, day);
+    for (const s of ZODIAC){
+      const from = mmdd(s.from[0], s.from[1]);
+      const to = mmdd(s.to[0], s.to[1]);
+      if (from <= to){
+        if (value >= from && value <= to) return s;
+      } else {
+        // intervalo cruza a virada do ano (Capricórnio: 22/12 -> 19/01)
+        if (value >= from || value <= to) return s;
+      }
+    }
+    return null;
+  }
+
+  /* ============ RENDERIZAÇÃO: GRADE DE SIGNOS ============ */
+  const signsGrid = document.getElementById("signsGrid");
+  const signDetail = document.getElementById("signDetail");
+
+  ZODIAC.forEach(sign => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "medallion";
+    btn.setAttribute("aria-pressed", "false");
+    btn.dataset.sign = sign.id;
+    btn.innerHTML = `<span class="glyph" aria-hidden="true">${sign.glyph}</span><span class="label">${sign.name}</span>`;
+    btn.addEventListener("click", () => selectSign(sign.id));
+    signsGrid.appendChild(btn);
+  });
+
+  function selectSign(id){
+    const sign = signById[id];
+    if (!sign) return;
+
+    signsGrid.querySelectorAll(".medallion").forEach(el => {
+      el.setAttribute("aria-pressed", el.dataset.sign === id ? "true" : "false");
+    });
+
+    signDetail.innerHTML = `
+      <div class="detail-title">
+        <span class="glyph" aria-hidden="true">${sign.glyph}</span>
+        <div>
+          <strong>${sign.name}</strong>
+          <span class="range">${sign.range} · Elemento: ${sign.element} · Regente: ${sign.ruler}</span>
+        </div>
+      </div>
+      <ul class="trait-list">
+        ${sign.traits.map(t => `<li>${t}</li>`).join("")}
+      </ul>
+    `;
+  }
+
+  /* ============ RENDERIZAÇÃO: GRADE DE MESES ============ */
+  const monthsGrid = document.getElementById("monthsGrid");
+  const monthDetail = document.getElementById("monthDetail");
+
+  MONTHS.forEach((month, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "medallion";
+    btn.setAttribute("aria-pressed", "false");
+    btn.dataset.monthIndex = idx;
+    btn.innerHTML = `<span class="glyph" aria-hidden="true">${idx + 1}</span><span class="label">${month.short}</span>`;
+    btn.addEventListener("click", () => selectMonth(idx));
+    monthsGrid.appendChild(btn);
+  });
+
+  function selectMonth(idx){
+    const month = MONTHS[idx];
+    if (!month) return;
+
+    monthsGrid.querySelectorAll(".medallion").forEach(el => {
+      el.setAttribute("aria-pressed", Number(el.dataset.monthIndex) === idx ? "true" : "false");
+    });
+
+    const signsHtml = month.entries.map(entry => {
+      const s = signById[entry.id];
+      return `
+        <p class="month-note">
+          <span class="glyph" aria-hidden="true" style="color:var(--gold); font-family:var(--font-display); margin-right:.3rem;">${s.glyph}</span>
+          <strong>${s.name}</strong> (${s.range}) — ${entry.note}
+        </p>`;
+    }).join("");
+
+    monthDetail.innerHTML = `
+      <div class="detail-title">
+        <span class="glyph" aria-hidden="true" style="font-size:1.1rem;">${month.name}</span>
+      </div>
+      <div class="month-signs">${signsHtml}</div>
+    `;
+  }
+
+  /* ============ BUSCADOR CENTRAL ============ */
+  const searchForm = document.getElementById("searchForm");
+  const birthDateInput = document.getElementById("birthDate");
+  const resultCard = document.getElementById("resultCard");
+  const errorMsg = document.getElementById("searchError");
+
+  searchForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    revealResult();
+  });
+
+  // também revela imediatamente ao escolher a data, sem precisar clicar no botão
+  birthDateInput.addEventListener("change", revealResult);
+
+  function revealResult(){
+    const value = birthDateInput.value; // formato AAAA-MM-DD
+    if (!value){
+      showError();
+      return;
+    }
+    const [year, month, day] = value.split("-").map(Number);
+    if (!month || !day){
+      showError();
+      return;
+    }
+
+    const sign = getSignByDate(month, day);
+    if (!sign){
+      showError();
+      return;
+    }
+
+    errorMsg.classList.remove("show");
+
+    document.getElementById("resultGlyph").textContent = sign.glyph;
+    document.getElementById("resultName").textContent = sign.name;
+    document.getElementById("resultMeta").textContent =
+      `${sign.range} · Elemento: ${sign.element} · Regente: ${sign.ruler}`;
+    document.getElementById("resultP1").textContent = sign.paragraphs[0];
+    document.getElementById("resultP2").textContent = sign.paragraphs[1];
+    document.getElementById("resultP3").textContent = sign.paragraphs[2];
+
+    resultCard.classList.add("show");
+  }
+
+  function showError(){
+    resultCard.classList.remove("show");
+    errorMsg.classList.add("show");
+  }
+
+  /* ============ RELÓGIO E SIGNO DO DIA EM TEMPO REAL ============ */
+  const currentDateEl = document.getElementById("currentDate");
+  const currentTimeEl = document.getElementById("currentTime");
+  const todaySignLabel = document.getElementById("todaySignLabel");
+  const todaySignBox = document.getElementById("todaySign");
+
+  const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
+    weekday: "long", day: "2-digit", month: "long", year: "numeric"
+  });
+  const timeFormatter = new Intl.DateTimeFormat("pt-BR", {
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+  });
+
+  let lastRenderedDay = null;
+
+  function tick(){
+    const now = new Date();
+    currentDateEl.textContent = dateFormatter.format(now);
+    currentTimeEl.textContent = timeFormatter.format(now);
+
+    const dayKey = now.getFullYear() + "-" + now.getMonth() + "-" + now.getDate();
+    if (dayKey !== lastRenderedDay){
+      lastRenderedDay = dayKey;
+      const todaySign = getSignByDate(now.getMonth() + 1, now.getDate());
+      if (todaySign){
+        todaySignBox.querySelector(".glyph").textContent = todaySign.glyph;
+        todaySignLabel.textContent = "Hoje: " + todaySign.name;
+      }
+    }
+  }
+
+  tick();
+  setInterval(tick, 1000);
+
+  /* estado inicial: primeiro signo e primeiro mês em destaque para já mostrar conteúdo */
+  selectSign(ZODIAC[0].id);
+  const currentMonthIdx = new Date().getMonth();
+  selectMonth(currentMonthIdx);
+})();
+</script>
+</body>
+</html>
